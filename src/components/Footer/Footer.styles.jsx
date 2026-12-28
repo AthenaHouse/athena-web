@@ -1,21 +1,15 @@
 import styled from "styled-components";
-import { appwhite, appblack } from "../../utils/colors.styles.jsx";
+import { goldgradient, navy, skylight } from "../../utils/colors.styles.jsx";
 
-export const $Footer = styled.div`
-  position: relative;
+export const $Footer = styled.footer`
   width: 100%;
-  height: 30px;
-  padding: 5px 10px;
-  background-color: ${appblack};
-  color: ${appwhite};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
+  padding: 28px 20px;
+  background: ${goldgradient} top left / 100% 3px no-repeat, ${navy};
+  color: ${skylight};
   text-align: center;
-  font-size: 12px;
+  font-size: 0.85rem;
 
-  @media (max-width: 449px) {
-    height: 40px;
+  & p {
+    margin: 0;
   }
 `;

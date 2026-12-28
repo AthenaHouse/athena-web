@@ -1,4 +1,4 @@
-import ImageSlider from "./ImageSlider/ImageSlider";
+import ImageSlider from "./ImageSlider/ImageSlider.jsx";
 import Sections from "./Sections/Sections.jsx";
 import $Home from "./Home.styles.jsx";
 

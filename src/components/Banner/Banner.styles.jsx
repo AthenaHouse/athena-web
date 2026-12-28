@@ -1,25 +1,21 @@
 import styled from 'styled-components';
-import { appwhite } from '../../utils/colors.styles.jsx';
+import { border } from '../../utils/colors.styles.jsx';
 
-export const $Banner = styled.header`  
-  position: relative;
+export const $Banner = styled.header`
+  position: sticky;
   top: 0;
+  z-index: 100;
   width: 100%;
-  height: 100px;
-  padding: 5px 100px;
-  box-sizing: border-box;
+  min-height: var(--header-height);
+  padding: 8px clamp(16px, 5vw, 80px);
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  background-color: ${appwhite};
-  box-shadow: 0 0 10px 0px rgba(0, 0, 0, 0.5);
-
-  @media (max-width: 1100px) {
-    height: auto;
-    padding: 10px 20px;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-  }
+  gap: 24px;
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid ${border};
 `;
 
 export default $Banner;

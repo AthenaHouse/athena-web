@@ -1,52 +1,67 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import $Navigation, { $Link, Container, AnimationOverlay, Triangle } from './Navigation.styles.jsx';
-import NavigationItem from './NavigationItem/NavigationItem.jsx';
-import { IoCodeSlash, IoFolderOpenOutline, IoInformationCircleOutline, IoPersonOutline, IoSchoolOutline } from "react-icons/io5";
-import { shuffleArray } from './Navigation.utils.js';
+import $Navigation, { $Icon, $Link, $Toggle, AnimationOverlay, Container, Triangle } from './Navigation.styles.jsx';
+import { buildTriangles } from './Navigation.utils.js';
+import {
+    IoClose,
+    IoFolderOpenOutline,
+    IoInformationCircleOutline,
+    IoMenu,
+    IoPersonOutline,
+    IoSchoolOutline,
+} from "react-icons/io5";
+
+const ITEMS = [
+    { to: '/home', label: 'menu_home', Icon: IoInformationCircleOutline },
+    { to: '/academy', label: 'menu_academy', Icon: IoSchoolOutline },
+    { to: '/projects', label: 'menu_projects', Icon: IoFolderOpenOutline },
+    { to: '/contact', label: 'menu_contact', Icon: IoPersonOutline },
+];
 
 /* eslint-disable react/jsx-pascal-case */
 export default function Navigation () {
-
     const { t } = useTranslation();
+    const { pathname } = useLocation();
+    const [open, setOpen] = useState(false);
+    const [triangles] = useState(buildTriangles);
 
-    const triangles = []; 
-    const rows = 5; 
-    const cols = 28; 
-    let delay = 1;
+    useEffect(() => {
+        setOpen(false);
+    }, [pathname]);
 
-    const delays = [];
-    for (let i = 0; i < rows * cols; i++) { 
-        delays.push(delay); delay += 0.0115; 
-    } 
-    shuffleArray(delays);
-
-    for (let i = 0; i < rows; i++) { 
-        for (let j = 0; j < cols; j++) { 
-            triangles.push( <Triangle key={`${i}-${j}`} delay={delays.pop()} isFlipped={(i + j) % 2 === 0} /> ); 
-        } 
-    }
+    useEffect(() => {
+        if (!open) return undefined;
+        const onKeyDown = (event) => event.key === 'Escape' && setOpen(false);
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    }, [open]);
 
     return (
-        <Container>
-            <$Navigation>
-                <$Link to="/home">
-                    <NavigationItem title={t('menu_home')}><IoInformationCircleOutline /></ NavigationItem>
-                </$Link>
-                <$Link to="/academy">
-                    <NavigationItem title={t('menu_academy')}><IoSchoolOutline /></ NavigationItem>
-                </$Link>
-                <$Link to="/software">
-                    <NavigationItem title={t('menu_software')}><IoCodeSlash /></ NavigationItem>
-                </$Link>
-                <$Link to='/projects'>
-                    <NavigationItem title={t('menu_projects')}><IoFolderOpenOutline /></ NavigationItem>
-                </$Link>
-                <$Link to='/contact'>
-                    <NavigationItem title={t('menu_contact')}><IoPersonOutline /></ NavigationItem>
-                </$Link>
+        <Container aria-label={t('nav_label')}>
+            <$Toggle
+                type="button"
+                aria-expanded={open}
+                aria-controls="main-menu"
+                aria-label={t('nav_toggle')}
+                onClick={() => setOpen((prev) => !prev)}
+            >
+                {open ? <IoClose aria-hidden="true" /> : <IoMenu aria-hidden="true" />}
+            </$Toggle>
+            <$Navigation id="main-menu" $open={open}>
+                {ITEMS.map(({ to, label, Icon }) => (
+                    <li key={to}>
+                        <$Link to={to}>
+                            <$Icon aria-hidden="true"><Icon /></$Icon>
+                            {t(label)}
+                        </$Link>
+                    </li>
+                ))}
             </$Navigation>
-            <AnimationOverlay> 
-                {triangles}
+            <AnimationOverlay aria-hidden="true">
+                {triangles.map(({ key, delay, flipped }) => (
+                    <Triangle key={key} $delay={delay} $flipped={flipped} />
+                ))}
             </AnimationOverlay>
         </Container>
     )

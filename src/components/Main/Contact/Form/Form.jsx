@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReCAPTCHA from "react-google-recaptcha";
+import { ClipLoader } from "react-spinners";
 import { siteKey } from "./Form.utils.js";
 import { createBaseUrl } from "../../../../utils/api.js";
-import { ClipLoader } from "react-spinners";
 import {
   $Button,
   $Wrapper,
@@ -13,67 +13,71 @@ import {
   $Status,
   $TextArea,
 } from "./Form.styles.jsx";
-import { darkgold } from "../../../../utils/colors.styles.jsx";
+import { navy } from "../../../../utils/colors.styles.jsx";
+
+const REQUEST_TIMEOUT_MS = 15000;
+const STATUS_VISIBLE_MS = 10000;
 
 /* eslint-disable react/jsx-pascal-case */
 export default function Form() {
   const recaptchaRef = useRef(null);
+  const statusTimer = useRef(null);
 
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState("");
   const [content, setContent] = useState("");
   const [status, setStatus] = useState(null);
-  const [captchaToken, setCaptchaToken] = useState("token");
-  const { t } = useTranslation();
-  const { i18n } = useTranslation();
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const { t, i18n } = useTranslation();
 
-  const handleCaptcha = (token) => {
-    setCaptchaToken(token);
+  useEffect(() => () => clearTimeout(statusTimer.current), []);
+
+  const showStatus = (value) => {
+    clearTimeout(statusTimer.current);
+    setStatus(value);
+    if (value !== "submitting") {
+      statusTimer.current = setTimeout(() => setStatus(null), STATUS_VISIBLE_MS);
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    setStatus("submitting");
+    if (status === "submitting") return;
 
     if (!captchaToken) {
-      setStatus(false);
-      console.warn("Missing reCAPTCHA token");
+      showStatus("captcha");
       return;
     }
 
+    showStatus("submitting");
+
     try {
-      const baseUrl = createBaseUrl();
-      const response = await fetch(`${baseUrl}/api/sendEmail`, {
+      const response = await fetch(`${createBaseUrl()}/api/sendEmail`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, topic, content, token: captchaToken }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
 
-      const result = await response.text();
-      console.log(result);
-
       if (response.ok) {
-        setStatus(true);
         setEmail("");
         setTopic("");
         setContent("");
-        recaptchaRef.current.reset();
-        setCaptchaToken(null);
+        showStatus("ok");
       } else {
-        setStatus(false);
+        showStatus("error");
       }
-    } catch (error) {
-      setStatus(false);
-      console.error(error);
+    } catch {
+      showStatus("error");
+    } finally {
+      // reCAPTCHA tokens are single-use, so every attempt needs a fresh one.
+      recaptchaRef.current?.reset();
+      setCaptchaToken(null);
     }
-
-    setTimeout(() => {
-      setStatus(null);
-    }, 10000);
   };
+
+  const busy = status === "submitting";
 
   return (
     <$Form onSubmit={handleSubmit}>
@@ -81,11 +85,13 @@ export default function Form() {
         {t("contact_form_email")}
         <$Input
           type="email"
+          name="email"
+          autoComplete="email"
           value={email}
           placeholder={t("contact_form_email").toLowerCase()}
           onChange={(e) => setEmail(e.target.value)}
           required
-          maxLength={50}
+          maxLength={100}
         />
       </$Label>
 
@@ -93,22 +99,25 @@ export default function Form() {
         {t("contact_form_topic")}
         <$Input
           type="text"
+          name="topic"
+          autoComplete="off"
           value={topic}
           placeholder={t("contact_form_topic").toLowerCase()}
           onChange={(e) => setTopic(e.target.value)}
           required
-          maxLength={50}
+          maxLength={100}
         />
       </$Label>
 
       <$Label>
         {t("contact_form_content")}
         <$TextArea
+          name="content"
           value={content}
           placeholder={t("contact_form_content").toLowerCase()}
           onChange={(e) => setContent(e.target.value)}
           required
-          maxLength={500}
+          maxLength={2000}
         />
       </$Label>
 
@@ -116,34 +125,27 @@ export default function Form() {
         <ReCAPTCHA
           key={i18n.language}
           sitekey={siteKey}
-          onChange={handleCaptcha}
+          onChange={setCaptchaToken}
+          onExpired={() => setCaptchaToken(null)}
           ref={recaptchaRef}
           hl={i18n.language}
         />
       </$Wrapper>
 
       <$Wrapper>
-        {status === null ? (
-          <$Button type="submit" blocked={status === null ? false : true}>
-            {t("contact_form_button")}
-          </$Button>
-        ) : status === "submitting" ? (
-          <ClipLoader
-            color={darkgold}
-            loading={true}
-            cssOverride={{ margin: "0px auto 0px auto" }}
-            size={28}
-            aria-label="Loading Spinner"
-            data-testid="loader"
-            speedMultiplier={0.75}
-          />
-        ) : (
-          <$Status $status={status}>
-            {status === true
-              ? t("contact_form_send_ok")
-              : t("contact_form_send_error")}
-          </$Status>
-        )}
+        <$Button type="submit" disabled={busy} aria-busy={busy}>
+          {busy ? (
+            <ClipLoader color={navy} size={18} aria-label="Loading Spinner" data-testid="loader" speedMultiplier={0.75} />
+          ) : (
+            t("contact_form_button")
+          )}
+        </$Button>
+      </$Wrapper>
+
+      <$Wrapper role="status" aria-live="polite">
+        {status === "ok" && <$Status $ok>{t("contact_form_send_ok")}</$Status>}
+        {status === "error" && <$Status>{t("contact_form_send_error")}</$Status>}
+        {status === "captcha" && <$Status>{t("contact_form_captcha_required")}</$Status>}
       </$Wrapper>
     </$Form>
   );
