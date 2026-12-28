@@ -1,3 +1,13 @@
+0.45 (2025-12-28)
+===============
+* Security: hardened `sendEmail` (server-side validation and limits, HTML escaping, header-injection protection, reCAPTCHA hostname check, no internal error leaks); `api` has 0 npm audit findings
+* Security: CSP, HSTS and other security headers in `staticwebapp.config.json`; external links use `rel="noopener noreferrer"`
+* Fix: contact form could be submitted without solving reCAPTCHA, stale captcha token after a failed send, endless spinner, leaked console logs
+* Fix: no navigation below 920px (added accessible mobile menu), wrong logo alt text, Software list key warning, clipped details animation
+* UI: modern redesign keeping the blue and gold palette; WCAG AA contrast, keyboard and screen-reader support, reduced-motion support
+* CI: checkout v4, frontend and API tests run before deploy
+* Tests: replaced the CRA template test, added Form and API validation tests
+
 0.44 (2025-08-21)
 ===============
 * [@BartoszDziurowicz](https://github.com/AthenaHouse/athena-web/pull/51

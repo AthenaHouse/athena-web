@@ -1,84 +1,91 @@
 import styled from "styled-components";
-import {
-  appwhite,
-  darkgold,
-  lightgold,
-  steelblue,
-  steelgrey,
-} from "../../../../../utils/colors.styles";
+import { bluetext, darkgold, goldtext, lightgold, navy } from "../../../../../utils/colors.styles";
 
 export const $Details = styled.div`
-  width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto;
   grid-template-areas:
     "video description"
     "download download";
-  gap: 25px;
+  gap: 28px;
 
-  @media (max-width: 1100px) {
+  @media (max-width: 900px) {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
     grid-template-areas:
       "video"
       "description"
       "download";
   }
 
+  & .video {
+    grid-area: video;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: ${navy};
+  }
+
+  & .description {
+    grid-area: description;
+  }
+
+  & p, & li {
+    font-size: 0.95rem;
+  }
+
   & p {
-    margin-top: 0px;
-    font-size: 0.8rem;
-    color: ${steelgrey};
+    margin-top: 0;
   }
 
   & li {
-    padding: 0 10px;
-    font-size: 0.8rem;
-    color: ${steelgrey};
+    margin-bottom: 6px;
   }
 
-  & h5 {
-    color: ${steelblue};
-    margin: 0;
+  & h3 {
+    margin: 18px 0 8px;
+    font-size: 1.05rem;
   }
 `;
 
 export const $Download = styled.div`
   grid-area: download;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 10px;
+  gap: 16px;
+`;
 
-  & :first-child {
-    padding: 10px 20px;
-    background-color: ${darkgold};
-    color: ${appwhite};
+export const $Primary = styled.a`
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: ${navy};
+  background: ${darkgold};
 
-    &:hover {
-      background-color: ${lightgold};
-      cursor: pointer;
-    }
-
-    &:active {
-      background-color: ${steelblue};
-      transform: scale(0.95);
-    }
+  &:hover {
+    background: ${lightgold};
+    color: ${navy};
   }
+`;
 
-  & :nth-child(2) {
-    font-size: 0.8rem;
-    color: ${darkgold};
+export const $Secondary = styled.a`
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: ${bluetext};
+  border: 2px solid ${bluetext};
 
-    &:hover {
-      color: ${lightgold};
-      cursor: pointer;
-    }
-
-    &:active {
-      color: ${steelblue};
-    }
+  &:hover {
+    color: ${goldtext};
+    border-color: ${goldtext};
   }
 `;

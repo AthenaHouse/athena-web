@@ -1,7 +1,4 @@
-export const createBaseUrl = () => {
-    if (window.location.host.includes('localhost')) {
-        return 'http://localhost:7071';
-    } else {
-        return '';
-    }
-};
+const LOCAL_HOSTS = ['localhost', '127.0.0.1'];
+
+export const createBaseUrl = () =>
+    LOCAL_HOSTS.includes(window.location.hostname) ? 'http://localhost:7071' : '';

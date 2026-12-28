@@ -1,73 +1,82 @@
 import { styled } from "styled-components";
 import {
-  lightgold,
-  steelblue,
-  steelgrey,
+  appwhite,
+  bluetext,
+  border,
+  navy,
+  surface,
 } from "../../../../utils/colors.styles.jsx";
 
-export const $DropdownWrapper = styled.div`
-  display: block;
+export const $Card = styled.article`
+  background: ${appwhite};
+  border: 1px solid ${border};
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
 `;
 
 export const $Software = styled.div`
   display: grid;
-  grid-template-columns: 50px 0.2fr 1fr 20px;
-  gap: 10px;
-  padding: 10px;
+  grid-template-columns: 64px minmax(120px, 0.3fr) 1fr 44px;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
   grid-template-areas: "img name description expand";
 
-  @media (max-width: 1100px) {
-    grid-template-columns: 50px 1fr 20px;
-    grid-template-rows: auto auto;
+  @media (max-width: 900px) {
+    grid-template-columns: 64px 1fr 44px;
     grid-template-areas:
       "img name expand"
       "description description description";
   }
 `;
 
-export const $Expand = styled.div`
-  grid-area: expand;
-  display: flex;
-  align-items: center;
-  justify-content: left;
-  font-size: 2rem;
-  color: ${steelblue};
-
-  &:hover {
-    color: ${lightgold};
-  }
-`;
-
-export const $ImgWrapper = styled.div`
-  grid-area: img;
-  display: flex;
-  align-items: center;
-  justify-content: left;
-`;
-
 export const $Img = styled.img`
-  height: 50px;
+  grid-area: img;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 12px;
 `;
 
-export const $Name = styled.div`
+export const $Name = styled.h2`
   grid-area: name;
-  display: flex;
-  align-items: center;
-  justify-content: left;
-  color: ${steelblue};
-  font-weight: bold;
+  margin: 0;
+  font-size: 1.2rem;
+  color: ${navy};
 `;
 
 export const $Description = styled.p`
   grid-area: description;
-  display: flex;
+  margin: 0;
+  font-size: 0.95rem;
+`;
+
+export const $Expand = styled.button`
+  grid-area: expand;
+  display: inline-flex;
   align-items: center;
-  justify-content: left;
-  color: ${steelgrey};
-  font-size: 0.9em;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  color: ${bluetext};
+  background: ${surface};
+  border: 1px solid ${border};
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.25s, background 0.2s;
+  transform: rotate(${({ $open }) => ($open ? "180deg" : "0deg")});
+
+  &:hover {
+    background: ${border};
+  }
 `;
 
 export const $Dropdown = styled.div`
+  border-top: 1px solid ${border};
+  padding: 24px;
+
   &.dropdown-enter {
     opacity: 0;
     max-height: 0;
@@ -76,18 +85,19 @@ export const $Dropdown = styled.div`
 
   &.dropdown-enter-active {
     opacity: 1;
-    max-height: 400px;
+    max-height: 1600px;
     transition: opacity 300ms, max-height 500ms;
   }
 
   &.dropdown-exit {
     opacity: 1;
-    max-height: 400px;
+    max-height: 1600px;
   }
 
   &.dropdown-exit-active {
     opacity: 0;
     max-height: 0;
+    overflow: hidden;
     transition: opacity 300ms, max-height 500ms;
   }
 `;

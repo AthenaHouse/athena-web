@@ -1,15 +1,14 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CSSTransition } from "react-transition-group";
-import { FaMinusSquare, FaPlusSquare } from "react-icons/fa";
+import { IoChevronDown } from "react-icons/io5";
 import Details from './Details/Details.jsx';
 import {
+  $Card,
   $Description,
   $Dropdown,
-  $DropdownWrapper,
   $Expand,
   $Img,
-  $ImgWrapper,
   $Name,
   $Software,
 } from "./Software.styles.jsx";
@@ -20,35 +19,30 @@ export default function Software({ softName }) {
   const logo = require(`./assets/${softName}/logo.jpg`);
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation();
-
-  function toggleDropdown() {
-    console.log(isOpen);
-    setIsOpen((_prevIsOpen) => !_prevIsOpen);
-  }
+  const panelId = useId();
 
   return (
-    <$DropdownWrapper>
+    <$Card>
       <$Software>
-        <$ImgWrapper>
-          <$Img src={logo} alt="logo" />
-        </$ImgWrapper>
-        <$Name>
-          <h4>{formatName(softName)}</h4>
-        </$Name>
+        <$Img src={logo} alt="" />
+        <$Name>{formatName(softName)}</$Name>
         <$Description>{t(formatLocale(softName))}</$Description>
-        <$Expand onClick={toggleDropdown}>{isOpen ? <FaMinusSquare /> : <FaPlusSquare />}</$Expand>
+        <$Expand
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          aria-label={`${t("software_toggle")}: ${formatName(softName)}`}
+          $open={isOpen}
+        >
+          <IoChevronDown aria-hidden="true" />
+        </$Expand>
       </$Software>
-      <CSSTransition
-        in={isOpen}
-        timeout={300}
-        classNames="dropdown"
-        unmountOnExit
-        key={softName}
-      >
-        <$Dropdown className="dropdown" softName={softName}>
-            <Details softName={softName}/>
+      <CSSTransition in={isOpen} timeout={300} classNames="dropdown" unmountOnExit>
+        <$Dropdown id={panelId}>
+          <Details softName={softName} />
         </$Dropdown>
       </CSSTransition>
-    </$DropdownWrapper>
+    </$Card>
   );
 }

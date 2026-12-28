@@ -1,62 +1,59 @@
 import { useTranslation } from "react-i18next";
 import ReactPlayer from "react-player";
-import { $Details, $Download } from "./Details.styles.jsx";
+import { $Details, $Download, $Primary, $Secondary } from "./Details.styles.jsx";
 import { urls } from "./Details.data.js";
+
+const collectList = (t, baseKey) => {
+  const items = [];
+  let index = 1;
+  while (t(`${baseKey}_${index}`) !== `${baseKey}_${index}`) {
+    items.push(t(`${baseKey}_${index}`));
+    index++;
+  }
+  return items;
+};
 
 /* eslint-disable react/jsx-pascal-case */
 export default function Details({ softName }) {
   const { t } = useTranslation();
+  const links = urls[softName] || {};
 
-  const renderList = (baseKey) => {
-    const items = [];
-    let index = 1;
-    while (t(`${baseKey}_${index}`) !== `${baseKey}_${index}`) {
-      items.push(t(`${baseKey}_${index}`));
-      index++;
-    }
-    return items;
-  };
-
-  const features = renderList(`software_${softName}_features`);
-  const requirements = renderList(`software_${softName}_requirements`);
-
-  const handleDownloadClick = () => {
-    window.location.href = urls[softName].exe;
-  };
-
-  const handleDocClick = () => {
-    window.open(urls[softName].doc, '_blank');
-  };
+  const features = collectList(t, `software_${softName}_features`);
+  const requirements = collectList(t, `software_${softName}_requirements`);
 
   return (
     <$Details>
-      <ReactPlayer
-        src={urls[softName].video}
-        width="100%"
-        height="400px"
-        controls={true}
-        playing={true}
-        loop={true}
-        playbackRate={1.5}
-      />
-      <div>
+      {links.video && (
+        <div className="video">
+          <ReactPlayer src={links.video} width="100%" height="100%" controls />
+        </div>
+      )}
+      <div className="description">
         <p>{t(`software_${softName}_description`)}</p>
-        <h5>{t("software_testCaseFileManager_features_title")}</h5>
+        <h3>{t(`software_${softName}_features_title`)}</h3>
         <ul>
-          {features.map((feature, index) => (
-            <li key={index}>{feature}</li>
+          {features.map((feature) => (
+            <li key={feature}>{feature}</li>
           ))}
         </ul>
-        <h5>{t("software_testCaseFileManager_requirements_title")}</h5>
+        <h3>{t(`software_${softName}_requirements_title`)}</h3>
         <ul>
-          {requirements.map((requirement, index) => (
-            <li key={index}>{requirement}</li>
+          {requirements.map((requirement) => (
+            <li key={requirement}>{requirement}</li>
           ))}
         </ul>
       </div>
       <$Download>
-        <div onClick={handleDownloadClick}>{t("function_download_exe")}</div>
-        <div onClick={handleDocClick}>{t("documentation")}</div>
+        {links.exe && (
+          <$Primary href={links.exe} rel="noopener noreferrer" download>
+            {t("function_download_exe")}
+          </$Primary>
+        )}
+        {links.doc && (
+          <$Secondary href={links.doc} target="_blank" rel="noopener noreferrer">
+            {t("documentation")}
+          </$Secondary>
+        )}
       </$Download>
     </$Details>
   );
